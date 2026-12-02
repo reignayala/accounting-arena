@@ -84,7 +84,8 @@ input.t{font:16px var(--body);min-height:46px;padding:0 14px;border-radius:10px;
 .tbar i{display:block;height:100%;width:100%;background:var(--gold)}
 .tbar.low i{background:#FF6B5E}
 .pu{display:flex;gap:10px;align-items:flex-start;background:#3A2E05;border:2px solid var(--gold);border-radius:10px;padding:10px 14px;margin-bottom:12px;color:#FFE9A3}
-.pu b{font-family:var(--px);color:var(--gold2);white-space:nowrap}
+.pu b{font-family:var(--px);color:var(--gold2);white-space:nowrap;flex:none}
+@media(max-width:600px){.pu{flex-direction:column;gap:4px}}
 .frz{background:#0D3A5C;border-color:#6FC3FF;color:#CDEBFF}
 .qcard{background:var(--card);color:var(--cink);border-radius:12px;padding:18px clamp(14px,2.5vw,24px)}
 .qtag{display:flex;flex-wrap:wrap;gap:8px;font-size:13.5px;color:var(--cmuted);margin-bottom:6px}
@@ -154,8 +155,22 @@ tr.out td{opacity:.5}
 .rev .a{color:var(--ok);font-weight:600}
 .rev .y{color:var(--no)}
 footer{margin-top:28px;font-size:14px;color:var(--muted);text-align:center}
-@media(max-width:900px){.lobby,.stage{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.hud{grid-template-columns:repeat(2,minmax(0,1fr))}.rung{grid-template-columns:76px minmax(0,1fr)}.rung .pt{grid-column:1/-1;text-align:left}.clock{font-size:24px}.buzz{width:100%}.podium{gap:6px}.pod .tn{font-size:14px}th,td{padding:6px 5px;font-size:13.5px}}
+/* ux fixes */
+.hud{grid-template-columns:repeat(4,minmax(0,1fr)) auto}
+.hud .quit{min-height:0;height:100%;padding:0 14px;border-color:var(--line);color:var(--muted);font-size:14px}
+.hud .quit:hover{color:var(--ink);border-color:var(--gold)}
+.stage .bracket{margin-top:0;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.cue{color:#8196C6}
+.opt:not(:disabled):hover{border-color:#8EA0C6;background:#EEF2FA}
+.opt.sel:not(:disabled):hover{border-color:#021535;background:#FFF6D6}
+.opt.wrong .l{background:var(--no);color:#fff}
+.hint{color:var(--muted);font-size:14px}
+.rung .sq{cursor:help}
+@media(max-width:900px){.lobby,.stage{grid-template-columns:minmax(0,1fr)}
+ .stage .bracket{position:static;max-height:none}
+ .timer{position:sticky;top:0;z-index:5;background:var(--panel);margin:-18px calc(-1*clamp(14px,2.5vw,24px)) 0;padding:12px clamp(14px,2.5vw,24px) 2px;border-radius:14px 14px 0 0}
+ .act.dock{position:sticky;bottom:0;z-index:5;background:var(--panel);margin-left:calc(-1*clamp(14px,2.5vw,24px));margin-right:calc(-1*clamp(14px,2.5vw,24px));padding:10px clamp(14px,2.5vw,24px) calc(10px + env(safe-area-inset-bottom,0px));border-top:2px solid var(--line)}}
+@media(max-width:600px){.hud{grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:6px;margin:12px 0 10px}.hud div{padding:6px 8px}.hud span{font-size:11px}.hud b{font-size:14px}.hud .quit{padding:0 10px;font-size:13px}.board{padding-top:14px}.timer{margin-top:-14px}.dock .hint{display:none}.dock .btn.pri{flex:1}.rung{grid-template-columns:76px minmax(0,1fr)}.rung .pt{grid-column:1/-1;text-align:left}.clock{font-size:24px}.buzz{width:100%}.podium{gap:6px}.pod .tn{font-size:14px}th,td{padding:6px 5px;font-size:13.5px}}
 @media(prefers-reduced-motion:no-preference){.cue.on{animation:blink .9s steps(2) 2}@keyframes blink{50%{opacity:.4}}}
 </style>
 </head>
@@ -198,14 +213,14 @@ function lobby(){
     <h1>ACCOUNTING ARENA</h1>
     <p>Play the full contest against 15 simulated teams, with the revised IRR's timers, scoring, buzzer and power-ups. Make the top 10, then the top 5, then the podium.</p>
     <div class="ladder" aria-label="Contest levels">
-      <div class="rung"><b>Easy</b><span class="sq">${sq(16,10)}</span><span class="pt"><strong>3</strong> pts · 15 items · top 10 advance</span></div>
-      <div class="rung"><b>Average</b><span class="sq">${sq(10,5)}</span><span class="pt"><strong>5</strong> pts · 10 items · top 5 advance</span></div>
-      <div class="rung"><b>Difficult</b><span class="sq">${sq(5,3)}</span><span class="pt"><strong>8</strong> pts · 10 items · buzzer · podium</span></div>
+      <div class="rung"><b>Easy</b><span class="sq" role="img" title="16 teams, 10 advance" aria-label="16 teams, 10 advance">${sq(16,10)}</span><span class="pt"><strong>3</strong> pts · 15 items · top 10 advance</span></div>
+      <div class="rung"><b>Average</b><span class="sq" role="img" title="10 teams, 5 advance" aria-label="10 teams, 5 advance">${sq(10,5)}</span><span class="pt"><strong>5</strong> pts · 10 items · top 5 advance</span></div>
+      <div class="rung"><b>Difficult</b><span class="sq" role="img" title="5 teams, top 3 win" aria-label="5 teams, top 3 win">${sq(5,3)}</span><span class="pt"><strong>8</strong> pts · 10 items · buzzer · podium</span></div>
     </div>
     <div class="setup" id="setup">
       <label class="f" for="tname">Team name<input class="t" id="tname" maxlength="30" value="${esc(store.get('trm-mock-name')||'My Team')}" autocomplete="off"></label>
-      <div><div style="font-weight:600;margin-bottom:6px">Start from</div>
-        <div class="seg" role="radiogroup">
+      <div><div style="font-weight:600;margin-bottom:6px" id="fromLbl">Start from</div>
+        <div class="seg" role="radiogroup" aria-labelledby="fromLbl">
           <input type="radio" name="from" id="fE" value="E" checked><label for="fE">Easy (full contest)</label>
           <input type="radio" name="from" id="fA" value="A"><label for="fA">Average</label>
           <input type="radio" name="from" id="fD" value="D"><label for="fD">Difficult</label>
@@ -287,8 +302,10 @@ function bracketHTML(hide){
 }
 function hud(extra){
   const C=R[S.round];
-  return `<div class="hud"><div><span>Round</span><b>${C.name}</b></div><div><span>Question</span><b>${S.qi+1}/${S.qs.length}</b></div><div><span>Points</span><b>${C.pts}</b></div><div><span>Your score</span><b>${S.user.score}</b></div></div>`;
+  return `<div class="hud"><div><span>Round</span><b>${C.name}</b></div><div><span>Question</span><b>${S.qi+1}/${S.qs.length}</b></div><div><span>Points</span><b>${C.pts}</b></div><div><span>Your score</span><b>${S.user.score}</b></div><button class="btn quit" type="button" data-quit aria-label="Quit contest">Quit</button></div>`;
 }
+document.addEventListener('click',e=>{if(e.target.closest('[data-quit]')&&confirm('Quit this contest? Your progress will be lost.'))lobby()});
+window.addEventListener('beforeunload',e=>{if(S&&S.round&&!S.over){e.preventDefault();e.returnValue=''}});
 function puBanner(q,frozen){
   if(frozen)return `<div class="pu frz"><b>FROZEN</b><span>Ice Flower: your team sits out this question. No −2 for the blank.</span></div>`;
   return q.pu?`<div class="pu"><b>${PU[q.pu][0]}</b><span>${PU[q.pu][1]}</span></div>`:'';
@@ -312,16 +329,18 @@ function mcq(){
   const fr=S.user.frozen;S.sel=null;S.locked=false;
   const full=(q.t==='th'?10:R[S.round].pr)-(q.pu==='tick'&&q.t==='pr'?10:0);
   app.innerHTML=hud()+`<div class="stage"><section class="board" aria-live="polite">
-   <div class="cues"><span class="cue on" data-c="flip">FLIP</span><span class="cue" data-c="go">GO</span><span class="cue" data-c="up">BOARDS UP</span><span class="clock" id="clock">${full}s</span></div>
-   <div class="tbar" id="tbar"><i></i></div>${puBanner(q,fr)}${qcardHTML(q)}
-   <div class="act" id="act"><button class="btn pri" id="lock" disabled>Boards up</button><span class="muted small">Keys 1–4 pick, Enter locks</span></div>
+   <div class="timer"><div class="cues"><span class="cue on" data-c="flip">FLIP</span><span class="cue" data-c="go">GO</span><span class="cue" data-c="up">BOARDS UP</span><span class="clock" id="clock">${full}s</span></div>
+   <div class="tbar" id="tbar"><i></i></div></div>${puBanner(q,fr)}${qcardHTML(q)}
+   <div class="act dock" id="act"><button class="btn pri" id="lock" disabled>Boards up</button><span class="hint" id="hint">${fr?'Frozen: sit this one out.':'Get ready…'}</span></div>
    <div id="out"></div></section>${bracketHTML()}</div>`;
   const opts=[...document.querySelectorAll('.opt')];
-  opts.forEach(b=>{b.disabled=true;b.onclick=()=>{if(S.phase!=='go'||fr)return;S.sel=+b.dataset.k;opts.forEach(o=>o.classList.toggle('sel',o===b))}});
+  const l=document.getElementById('lock'),hint=document.getElementById('hint');
+  opts.forEach(b=>{b.disabled=true;b.setAttribute('aria-pressed','false');b.onclick=()=>{if(S.phase!=='go'||fr)return;S.sel=+b.dataset.k;opts.forEach(o=>{o.classList.toggle('sel',o===b);o.setAttribute('aria-pressed',String(o===b))});l.disabled=false;hint.textContent='Enter or Boards up to lock'}});
   S.phase='flip';
   later(()=>{
     S.phase='go';cue('go');
-    if(!fr){opts.forEach(o=>{if(+o.dataset.k!==q.gone)o.disabled=false});const l=document.getElementById('lock');l.disabled=false;l.onclick=lockMCQ}
+    if(!fr){opts.forEach(o=>{if(+o.dataset.k!==q.gone)o.disabled=false});l.onclick=lockMCQ;hint.textContent='Pick an answer (keys 1–4)'}
+    else{l.textContent='Waiting…'}
     let left=full;tickClock(left,full);
     clock=setInterval(()=>{left-=.25;tickClock(left,full);if(left<=0)lockMCQ()},250);
   },2000);
@@ -400,11 +419,11 @@ function clincherUI(grp,sl,title,run){
   const q=prepQ({...base,t:'th'});let sel=null,done=false;const full=10;
   app.innerHTML=`<section class="board" style="margin-top:20px"><p class="best">Clincher</p><h2>${esc(title||'Clincher')}</h2>
    <p class="muted">${grp.map(t=>esc(t.name)).join(' vs ')} · ${sl} spot${sl>1?'s':''}. You may answer while the question is being read.</p>
-   <div class="cues"><span class="cue on" data-c="go">GO</span><span class="clock" id="clock">${full}s</span></div><div class="tbar" id="tbar"><i></i></div>
-   ${qcardHTML(q)}<div class="act" id="act"><button class="btn pri" id="lock">Boards up</button></div><div id="out"></div></section>`;
+   <div class="timer"><div class="cues"><span class="cue on" data-c="go">GO</span><span class="clock" id="clock">${full}s</span></div><div class="tbar" id="tbar"><i></i></div></div>
+   ${qcardHTML(q)}<div class="act dock" id="act"><button class="btn pri" id="lock" disabled>Boards up</button><span class="hint">Pick an answer (keys 1–4)</span></div><div id="out"></div></section>`;
   const opts=[...document.querySelectorAll('.opt')];
-  opts.forEach(b=>b.onclick=()=>{if(done)return;sel=+b.dataset.k;opts.forEach(o=>o.classList.toggle('sel',o===b))});
-  S.phase='clinch';S.clinchLock=()=>fin();
+  opts.forEach(b=>b.onclick=()=>{if(done)return;sel=+b.dataset.k;S.sel=sel;opts.forEach(o=>{o.classList.toggle('sel',o===b);o.setAttribute('aria-pressed',String(o===b))});document.getElementById('lock').disabled=false});
+  S.phase='clinch';S.sel=null;S.clinchLock=()=>fin();
   const fin=()=>{if(done)return;done=true;stop();S.phase='done';
     const m=new Map();grp.forEach(t=>m.set(t,t.isUser?sel===q.ok:rnd()<clamp(t.skill*.8,.2,.9)));
     opts.forEach(o=>{o.disabled=true;const k=+o.dataset.k;if(k===q.ok)o.classList.add('right');else if(k===sel)o.classList.add('wrong')});
@@ -423,10 +442,10 @@ function diffQ(){
   S.dq={q,phase:'read',floor:null,closed:false,att:new Map(alive().map(t=>[t,0])),elim:new Set(),feed:[],du:0,t0:0,left:90};
   const leader=others.slice().sort(byScore)[0];
   app.innerHTML=hud()+`<div class="stage"><section class="board" aria-live="polite">
-   <div class="cues"><span class="cue on" data-c="read">READ</span><span class="cue" data-c="solve">SOLVE</span><span class="cue" data-c="win">BUZZERS OPEN</span><span class="clock" id="clock">–</span></div>
-   <div class="tbar" id="tbar"><i></i></div>${puBanner(q,u.frozen)}${qcardHTML(q)}
+   <div class="timer"><div class="cues"><span class="cue on" data-c="read">READ</span><span class="cue" data-c="solve">SOLVE</span><span class="cue" data-c="win">BUZZERS OPEN</span><span class="clock" id="clock">–</span></div>
+   <div class="tbar" id="tbar"><i></i></div></div>${puBanner(q,u.frozen)}${qcardHTML(q)}
    ${q.pu==='star'&&!u.frozen?`<div class="star"><label for="tgt">Super Star target</label><select id="tgt">${others.map(t=>`<option ${t===leader?'selected':''}>${esc(t.name)}</option>`).join('')}</select></div>`:''}
-   <div class="act" id="act"><button class="buzz" id="buzz" disabled>BUZZ</button><button class="btn" id="ready">We're ready</button><span class="muted small" id="tries">Tries left: 3</span></div>
+   <div class="act dock" id="act"><button class="buzz" id="buzz" disabled>BUZZ</button><button class="btn" id="ready">We're ready</button><span class="muted small" id="tries">Tries left: 3</span></div>
    <ul class="feed" id="feed"></ul><div id="out"></div></section>${bracketHTML(true)}</div>`;
   const opts=[...document.querySelectorAll('.opt')];
   opts.forEach(b=>b.onclick=()=>{if(S.dq.closed||u.frozen||b.classList.contains('gone'))return;S.dq.sel=+b.dataset.k;opts.forEach(o=>o.classList.toggle('sel',o===b))});
@@ -493,7 +512,9 @@ function rivalAnswer(t){
   if(d.left<=0)deadQ();
 }
 function userBuzz(){
-  const d=S.dq,u=S.user,q=d.q;if(d.floor||d.closed||d.phase!=='win')return;
+  const d=S.dq,u=S.user,q=d.q;
+  if(!d.closed&&!u.frozen&&(d.phase==='read'||d.phase==='solve')&&!d.warned){d.warned=true;feed('Buzzers open after the solving period. Press “We\'re ready” to open them now.',true);return}
+  if(d.floor||d.closed||d.phase!=='win')return;
   let val,shown;
   if(q.ch){if(d.sel==null){feed('Pick a choice on your board before buzzing.',true);return}val=d.sel;shown='ABCD'[val]}
   else{const raw=(document.getElementById('ans').value||'').trim();if(!raw){feed('Write your answer on the board before buzzing.',true);return}val=parseFloat(raw.replace(/[₱,\s]/g,''));shown=raw}
@@ -557,7 +578,7 @@ function orderPodium(done){
   next();
 }
 function ceremony(){
-  stop();top0();const u=S.user;
+  stop();top0();const u=S.user;S.over=true;
   const order=S.order||alive().sort(byScore);
   const place=order.indexOf(u);
   let finish;
@@ -590,10 +611,11 @@ document.addEventListener('keydown',e=>{
   if(S.phase==='go'||S.phase==='clinch'){
     const k='1234'.indexOf(e.key)>=0?'1234'.indexOf(e.key):'abcd'.indexOf(e.key.toLowerCase());
     if(k>=0&&!inInput){const o=document.querySelector(`.opt[data-k="${k}"]`);if(o&&!o.disabled){o.click();e.preventDefault()}}
-    if(e.key==='Enter'&&!inInput){e.preventDefault();S.phase==='go'?lockMCQ():S.clinchLock&&S.clinchLock()}
+    if(e.key==='Enter'&&!inInput){e.preventDefault();if(S.sel!=null)S.phase==='go'?lockMCQ():S.clinchLock&&S.clinchLock()}
   }
   if(S.dq&&!S.dq.closed&&document.getElementById('buzz')){
-    if(e.key===' '&&!(inInput&&e.target.id!=='ans')){e.preventDefault();userBuzz()}
+    const otherBtn=e.target.tagName==='BUTTON'&&e.target.id!=='buzz'&&!e.target.classList.contains('opt');
+    if(e.key===' '&&!inInput&&!otherBtn){e.preventDefault();userBuzz()}
     if(e.key==='Enter'&&e.target.id==='ans'){e.preventDefault();userBuzz()}
     if(S.dq.q.ch&&!inInput){const k='1234'.indexOf(e.key);if(k>=0){const o=document.querySelector(`.opt[data-k="${k}"]`);if(o)o.click()}}
   }
